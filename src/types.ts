@@ -25,7 +25,7 @@ export interface Variant {
   steps: Step[]
 }
 
-export type Category = 'animals' | 'nature' | 'people' | 'things'
+export type Category = 'animals' | 'nature' | 'people' | 'things' | 'mine'
 
 export interface Drawing {
   id: string
@@ -35,4 +35,6 @@ export interface Drawing {
   steps: Step[]
   /** Optional styles (stripes, spots...). Each one continues after the shared steps. */
   variants?: Variant[]
+  /** Small copy of the photo a drawing was made from (drawings made from photos only). */
+  photo?: string
 }

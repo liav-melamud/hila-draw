@@ -89,7 +89,10 @@ export function StepViewer({ drawing, variantId, onExit, onOtherStyle }: Props) 
         ))}
       </div>
 
-      <Sketch key={`${index}-${replay}`} steps={steps} upTo={index} highlight className="canvas" />
+      <div className="canvas-wrap">
+        <Sketch key={`${index}-${replay}`} steps={steps} upTo={index} highlight className="canvas" />
+        {drawing.photo && <img className="ref-photo" src={drawing.photo} alt="התמונה המקורית" />}
+      </div>
 
       <p className="instruction">{step.text}</p>
       <PressureLegend used={used} />

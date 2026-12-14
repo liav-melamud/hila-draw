@@ -9,12 +9,15 @@ interface Props {
   favorites: Set<string>
   onToggleFavorite: (id: string) => void
   onPick: (d: Drawing) => void
+  onPhoto: () => void
+  onDelete: (id: string) => void
 }
 
 type Filter = 'all' | 'favorites' | Category
 
-export function Gallery({ drawings, favorites, onToggleFavorite, onPick }: Props) {
+export function Gallery({ drawings, favorites, onToggleFavorite, onPick, onPhoto, onDelete }: Props) {
   const [filter, setFilter] = useState<Filter>('all')
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
   const categories = [...new Set(drawings.map((d) => d.category))]
   const shown = drawings.filter((d) =>
     filter === 'all' ? true : filter === 'favorites' ? favorites.has(d.id) : d.category === filter,
@@ -42,6 +45,13 @@ export function Gallery({ drawings, favorites, onToggleFavorite, onPick }: Props
       </nav>
 
       <div className="grid">
+        {(filter === 'all' || filter === 'mine') && (
+          <button className="tile photo-tile" onClick={onPhoto}>
+            <span className="soon-icon">📷</span>
+            <span className="tile-name">ציור מתמונה שלי</span>
+            <span className="tile-meta">מצלמים, ו-Claude מכין שלבים</span>
+          </button>
+        )}
         {shown.map((d) => {
           const steps = stepsFor(d)
           return (
@@ -61,16 +71,19 @@ export function Gallery({ drawings, favorites, onToggleFavorite, onPick }: Props
               >
                 ★
               </button>
+              {d.category === 'mine' && (
+                <button
+                  className={confirmDelete === d.id ? 'trash confirm' : 'trash'}
+                  onClick={() => (confirmDelete === d.id ? onDelete(d.id) : setConfirmDelete(d.id))}
+                  onBlur={() => setConfirmDelete(null)}
+                  aria-label="מחיקה"
+                >
+                  {confirmDelete === d.id ? 'למחוק?' : '🗑'}
+                </button>
+              )}
             </div>
           )
         })}
-        {filter === 'all' && (
-          <div className="tile soon" aria-disabled>
-            <span className="soon-icon">📷</span>
-            <span className="tile-name">ציור מתמונה שלי</span>
-            <span className="tile-meta">בקרוב</span>
-          </div>
-        )}
         {shown.length === 0 && <p className="empty">עוד אין כאן ציורים. לוחצים על ★ בציור שאוהבים.</p>}
       </div>
     </div>

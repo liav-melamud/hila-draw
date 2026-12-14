@@ -10,4 +10,5 @@ export const categoryNames: Record<Category, string> = {
   nature: 'טבע',
   people: 'אנשים',
   things: 'דברים',
+  mine: 'הציורים שלי',
 }
