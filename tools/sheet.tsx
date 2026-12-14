@@ -9,7 +9,7 @@ const finals = new URLSearchParams(location.search).has('finals')
 const list = drawings.filter((d) => !only || only.includes(d.id))
 
 createRoot(document.getElementById('root')!).render(
-  <div>
+  <div style={finals ? { display: 'flex', flexWrap: 'wrap', gap: 8 } : undefined}>
     {list.map((d) => {
       const steps = stepsFor(d)
       return (
