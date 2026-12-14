@@ -4,6 +4,7 @@ import { countryByCode } from '../countries'
 import { stepsFor } from '../lib/steps'
 import { Sketch } from './Sketch'
 import { PressureLegend } from './PressureLegend'
+import { speak, stopSpeaking } from '../lib/speech'
 
 const THICK_KEY = 'hila-draw:thickness'
 const THICKNESS = [
@@ -38,9 +39,11 @@ interface Props {
   variantId?: string
   onExit: () => void
   onOtherStyle?: () => void
+  /** Read each instruction aloud. */
+  voice?: boolean
 }
 
-export function StepViewer({ drawing, variantId, onExit, onOtherStyle }: Props) {
+export function StepViewer({ drawing, variantId, onExit, onOtherStyle, voice = false }: Props) {
   const steps = stepsFor(drawing, variantId)
   const [index, setIndex] = useState(0)
   const [replay, setReplay] = useState(0)
@@ -70,6 +73,12 @@ export function StepViewer({ drawing, variantId, onExit, onOtherStyle }: Props) 
   })
 
   const step = steps[index]
+
+  useEffect(() => {
+    if (!voice) return
+    speak(done ? `כל הכבוד! ציירת ${drawing.name}.` : step.text)
+  }, [voice, done, index, replay]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => stopSpeaking, [])
   const used = new Set<Pressure>(step.strokes.map((s) => s.pressure))
   const tips = new Set<Tip>(step.strokes.map(tipOf))
 
@@ -146,7 +155,14 @@ export function StepViewer({ drawing, variantId, onExit, onOtherStyle }: Props) 
 
       <Sketch key={`${index}-${replay}`} steps={steps} upTo={index} highlight className="canvas" scale={scale} />
 
-      <p className="instruction">{step.text}</p>
+      <p className="instruction">
+        {step.text}
+        {voice && (
+          <button className="say-again" onClick={() => speak(step.text)} aria-label="להקריא שוב">
+            🔊
+          </button>
+        )}
+      </p>
       <PressureLegend used={used} tips={tips} />
       <ThicknessPicker value={thickness} onChange={chooseThickness} />
 
