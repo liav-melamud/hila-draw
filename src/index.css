@@ -107,6 +107,30 @@ h1, h2 { margin: 0; }
 .canvas-wrap .canvas { width: 100%; }
 .ref-photo { position: absolute; top: 10px; left: 10px; width: 22%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
 
+/* Pencil: how to hold it, and how thick it draws */
+.legend { display: flex; flex-direction: column; gap: 6px; }
+.thickness { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; color: var(--soft); font-size: .95rem; }
+.thickness .chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; }
+
+/* Countries */
+.flag { font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }
+.countries { display: flex; flex-direction: column; gap: 14px; }
+.continent { margin: 0 0 8px; font-size: 1.15rem; color: var(--soft); }
+.country-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+.country-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 8px; background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; }
+.country-tile:hover { border-color: #c9c0ad; }
+.country-flag { font-size: 3.2rem; line-height: 1.1; }
+.country-header { display: flex; flex-direction: column; gap: 6px; background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; padding: 12px 16px; }
+.country-header .ghost { align-self: flex-start; }
+.country-title { display: flex; align-items: center; gap: 12px; }
+.country-title h2 { font-size: 1.8rem; }
+.country-header p { margin: 0; font-size: 1.1rem; }
+.tile-country { font-size: .95rem; }
+.fact-card { background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; padding: 12px 18px; max-width: 520px; display: flex; flex-direction: column; gap: 6px; }
+.fact-country { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 1.2rem; }
+.big-flag { font-size: 2.4rem; }
+.fade-in { opacity: 0; animation-name: fade-in; animation-fill-mode: forwards; }
+@keyframes fade-in { to { opacity: 1; } }
 /* ---------- Shared bits for gallery header and settings ---------- */
 .title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .settings-btn { border: 1.5px solid var(--line); background: var(--card); border-radius: 50%; width: 48px; height: 48px; font-size: 1.4rem; flex: none; }
@@ -223,3 +247,14 @@ h1, h2 { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   [data-theme='color'] .rainbow span, [data-theme='color'] .title-pencil, [data-theme='color'] .doodles i { animation: none; }
 }
+
+/* Countries in the colorful theme */
+[data-theme='color'] .country-tile { border: none; border-radius: 22px; box-shadow: 0 6px 0 rgba(58,42,92,.13); background: var(--c1); transition: transform .18s cubic-bezier(.3,1.6,.6,1); }
+[data-theme='color'] .country-tile:nth-child(6n+2) { background: var(--c4); }
+[data-theme='color'] .country-tile:nth-child(6n+3) { background: var(--c3); }
+[data-theme='color'] .country-tile:nth-child(6n+4) { background: var(--c2); }
+[data-theme='color'] .country-tile:nth-child(6n+5) { background: var(--c5); }
+[data-theme='color'] .country-tile:nth-child(6n+6) { background: var(--c6); }
+[data-theme='color'] .country-tile:hover { transform: translateY(-4px) rotate(-1.5deg); }
+[data-theme='color'] .country-header, [data-theme='color'] .fact-card { border: none; border-radius: 24px; box-shadow: 0 6px 0 rgba(58,42,92,.1); }
+[data-theme='color'] .continent { color: var(--ink); }

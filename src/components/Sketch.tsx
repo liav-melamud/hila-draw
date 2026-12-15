@@ -1,4 +1,4 @@
-import type { Pressure, Step } from '../types'
+import { tipOf, type Pressure, type Step } from '../types'
 
 const STYLE: Record<Pressure, { width: number; color: string }> = {
   1: { width: 1.5, color: '#8c8c8c' },
@@ -13,7 +13,13 @@ interface Props {
   /** Animate and highlight step `upTo`; earlier steps are drawn faded. */
   highlight?: boolean
   className?: string
+  /** Line thickness chosen by the child (1 = normal). */
+  scale?: number
 }
+
+/** Holding the pencil on its side makes a line this many times wider, and softer. */
+const SIDE_WIDTH = 4
+const SIDE_OPACITY = 0.5
 
 /** Pencil filter: wobbles the line a little and breaks it up like graphite on paper. */
 function PencilFilter() {
@@ -30,7 +36,7 @@ function PencilFilter() {
   )
 }
 
-export function Sketch({ steps, upTo, highlight = false, className }: Props) {
+export function Sketch({ steps, upTo, highlight = false, className, scale = 1 }: Props) {
   const visible = steps.slice(0, upTo + 1)
   const guidesErased = visible.some((s) => s.eraseGuides)
   const current = highlight ? steps[upTo] : undefined
@@ -47,9 +53,14 @@ export function Sketch({ steps, upTo, highlight = false, className }: Props) {
               {step.strokes.map((stroke, i) => {
                 if (stroke.guide && guidesErased) return null
                 const { width, color } = STYLE[stroke.pressure]
+                const side = tipOf(stroke) === 'side'
                 const anim = isCurrent
                   ? { animationDelay: `${i * perStroke}s`, animationDuration: `${perStroke}s` }
                   : undefined
+                if (stroke.white)
+                  return (
+                    <path key={i} d={stroke.d} className={isCurrent ? 'fade-in' : undefined} style={anim} fill="white" stroke="none" />
+                  )
                 return (
                   <path
                     key={i}
@@ -60,7 +71,8 @@ export function Sketch({ steps, upTo, highlight = false, className }: Props) {
                     fill={stroke.fill ? color : 'none'}
                     fillOpacity={stroke.fill ? 0.8 : undefined}
                     stroke={color}
-                    strokeWidth={width}
+                    strokeOpacity={side && !stroke.fill ? SIDE_OPACITY : undefined}
+                    strokeWidth={width * scale * (side && !stroke.fill ? SIDE_WIDTH : 1)}
                   />
                 )
               })}
