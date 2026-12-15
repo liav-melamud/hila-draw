@@ -14,6 +14,7 @@ Each stroke is an SVG path "d" string with absolute commands only: M, L, Q, C, A
 pressure: 1 = light (guide shapes, whiskers, soft shading), 2 = medium (main outlines), 3 = dark (final lines, eyes, small filled details).
 guide: true for light helper shapes (circles, ovals, center lines) that get erased later.
 fill: true only for small solid areas like pupils, noses, spots.
+tip: "point" = draw with the pencil tip (thin line, most strokes); "side" = pencil laid on its side (wide soft line for shading, fur, patches).
 
 How to build the lesson (6 to 12 steps):
 1. Start with 1 or 2 steps of light guide shapes for the big parts.
@@ -49,12 +50,13 @@ const SCHEMA = {
             items: {
               type: 'object',
               additionalProperties: false,
-              required: ['d', 'pressure', 'guide', 'fill'],
+              required: ['d', 'pressure', 'guide', 'fill', 'tip'],
               properties: {
                 d: { type: 'string' },
                 pressure: { type: 'integer', enum: [1, 2, 3] },
                 guide: { type: 'boolean' },
                 fill: { type: 'boolean' },
+                tip: { type: 'string', enum: ['point', 'side'] },
               },
             },
           },
@@ -69,6 +71,7 @@ interface RawStroke {
   pressure: number
   guide: boolean
   fill: boolean
+  tip?: string
 }
 interface RawLesson {
   name: string
@@ -89,6 +92,7 @@ function clean(raw: RawLesson): Pick<Drawing, 'name' | 'steps'> {
         pressure: ([1, 2, 3].includes(k.pressure) ? k.pressure : 2) as Pressure,
         ...(k.guide ? { guide: true } : {}),
         ...(k.fill ? { fill: true } : {}),
+        ...(k.tip === 'side' ? { tip: 'side' as const } : {}),
       }))
     if (strokes.length) steps.push({ text: String(s.text).slice(0, 300), strokes, ...(s.eraseGuides ? { eraseGuides: true } : {}) })
   }
