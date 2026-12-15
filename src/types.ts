@@ -9,6 +9,20 @@ export interface Stroke {
   guide?: boolean
   /** Filled shape (e.g. a pupil or a spot), shaded with the pencil. */
   fill?: boolean
+  /** Leave this spot white (a shine in the eye, a white patch on dark fur). Drawn on top. */
+  white?: boolean
+  /**
+   * How to hold the pencil. 'point' (default) = draw with the tip, a thin line.
+   * 'side' = lay the pencil on its side, a wide soft line (shading, fur, patches).
+   * Filled shapes count as 'side' unless set.
+   */
+  tip?: Tip
+}
+
+export type Tip = 'point' | 'side'
+
+export function tipOf(s: Stroke): Tip {
+  return s.tip ?? (s.fill ? 'side' : 'point')
 }
 
 export interface Step {
@@ -35,4 +49,8 @@ export interface Drawing {
   steps: Step[]
   /** Optional styles (stripes, spots...). Each one continues after the shared steps. */
   variants?: Variant[]
+  /** Country code (see src/countries.ts) where this animal lives in the wild. */
+  country?: string
+  /** A short fun fact in Hebrew, shown when the drawing is finished. */
+  fact?: string
 }
