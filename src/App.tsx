@@ -4,11 +4,14 @@ import { drawings as builtIn } from './drawings'
 import { Gallery } from './components/Gallery'
 import { VariantPicker } from './components/VariantPicker'
 import { StepViewer } from './components/StepViewer'
+import { SettingsScreen } from './components/SettingsScreen'
 import { PhotoToDrawing } from './components/PhotoToDrawing'
+import { useSettings } from './lib/settings'
 import { loadMyDrawings, saveMyDrawings } from './lib/storage'
 
 type Screen =
   | { kind: 'gallery' }
+  | { kind: 'settings' }
   | { kind: 'photo' }
   | { kind: 'variants'; drawingId: string }
   | { kind: 'steps'; drawingId: string; variantId?: string }
@@ -26,6 +29,7 @@ function loadFavorites(): Set<string> {
 export default function App() {
   const [screen, setScreen] = useState<Screen>({ kind: 'gallery' })
   const [favorites, setFavorites] = useState(loadFavorites)
+  const [settings, updateSettings] = useSettings()
   const [mine, setMine] = useState<Drawing[]>(loadMyDrawings)
   const all = [...mine, ...builtIn]
 
@@ -55,6 +59,10 @@ export default function App() {
 
   const toGallery = () => setScreen({ kind: 'gallery' })
   const find = (id: string) => all.find((d) => d.id === id)
+
+  if (screen.kind === 'settings') {
+    return <SettingsScreen settings={settings} onChange={updateSettings} onBack={toGallery} />
+  }
 
   if (screen.kind === 'photo') {
     return (
@@ -88,6 +96,7 @@ export default function App() {
           key={`${drawing.id}-${screen.variantId}`}
           drawing={drawing}
           variantId={screen.variantId}
+          voice={settings.voice}
           onExit={toGallery}
           onOtherStyle={drawing.variants ? () => setScreen({ kind: 'variants', drawingId: drawing.id }) : undefined}
         />
@@ -99,6 +108,7 @@ export default function App() {
       drawings={all}
       favorites={favorites}
       onToggleFavorite={toggleFavorite}
+      onOpenSettings={() => setScreen({ kind: 'settings' })}
       onPick={(d) => setScreen(d.variants ? { kind: 'variants', drawingId: d.id } : { kind: 'steps', drawingId: d.id })}
       onPhoto={() => setScreen({ kind: 'photo' })}
       onDelete={(id) => setMine((prev) => prev.filter((d) => d.id !== id))}
