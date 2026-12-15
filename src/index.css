@@ -258,3 +258,7 @@ h1, h2 { margin: 0; }
 [data-theme='color'] .country-tile:hover { transform: translateY(-4px) rotate(-1.5deg); }
 [data-theme='color'] .country-header, [data-theme='color'] .fact-card { border: none; border-radius: 24px; box-shadow: 0 6px 0 rgba(58,42,92,.1); }
 [data-theme='color'] .continent { color: var(--ink); }
+.reveal { align-items: center; text-align: center; }
+.reveal h2 { font-size: 2rem; }
+.reveal-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: min(100%, 640px); }
+.reveal-photo, .reveal-sketch { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 16px; background: white; }

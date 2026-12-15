@@ -16,16 +16,19 @@ guide: true for light helper shapes (circles, ovals, center lines) that get eras
 fill: true only for small solid areas like pupils, noses, spots.
 tip: "point" = draw with the pencil tip (thin line, most strokes); "side" = pencil laid on its side (wide soft line for shading, fur, patches).
 
-How to build the lesson (6 to 12 steps):
-1. Start with 1 or 2 steps of light guide shapes for the big parts.
-2. Then the outline, part by part (head, body, legs...), one part per step.
-3. Then face and details.
+How to build the lesson. It must be EASY for a young child (about 6 to 9 years old):
+- Build the subject from a few big simple shapes: circles, ovals, triangles, rectangles, simple curves. Leave out small details, textures and background.
+- 5 to 8 steps. Each step adds one clear part (for example: head, ears, body, legs, face).
+1. Step 1: light guide shapes for the biggest parts.
+2. Then the outline, one part per step.
+3. Then the face or the one or two details that make the subject recognizable.
 4. One step sets eraseGuides: true (usually where the outline is complete).
-5. Optionally end with light shading or texture.
-Each step adds 1 to 12 strokes. Total strokes under 90. Keep paths short and clean.
+Each step adds 1 to 8 strokes. Total strokes under 50.
 
-Step "text": short, friendly Hebrew instruction (one or two sentences), in the plural present form, for example "מציירים עיגול גדול לראש. לוחצים חלש.".
-"name": the subject's name in Hebrew, one or two words (for example "כלב", "פרח", "מכונית").
+Step "text": one short, simple Hebrew sentence a child can follow, in the plural present form, naming the shape and where it goes, for example "מציירים עיגול גדול לראש. לוחצים חלש.".
+"name": what the subject is, in Hebrew, one or two words (for example "כלב", "פרח", "מכונית").
+"seen": one short Hebrew sentence saying what you recognized in the photo, for example "ראיתי חתול ג'ינג'י שיושב על ספה".
+"fact": one short, true, fun fact in Hebrew about this kind of subject, for a child.
 
 Here is an example of a finished lesson in the exact format (an owl):
 ${JSON.stringify({ name: owl.name, steps: owl.steps })}`
@@ -33,9 +36,11 @@ ${JSON.stringify({ name: owl.name, steps: owl.steps })}`
 const SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['name', 'steps'],
+  required: ['name', 'seen', 'fact', 'steps'],
   properties: {
     name: { type: 'string' },
+    seen: { type: 'string' },
+    fact: { type: 'string' },
     steps: {
       type: 'array',
       items: {
@@ -75,18 +80,22 @@ interface RawStroke {
 }
 interface RawLesson {
   name: string
+  seen: string
+  fact: string
   steps: { text: string; eraseGuides: boolean; strokes: RawStroke[] }[]
 }
 
 const SAFE_PATH = /^[MLQCAZmlqcaz0-9\s.,-]+$/
 
 /** Keeps only strokes that are safe, well-formed paths, and drops empty steps. */
-function clean(raw: RawLesson): Pick<Drawing, 'name' | 'steps'> {
+export type Lesson = Pick<Drawing, 'name' | 'steps' | 'fact'> & { seen: string }
+
+function clean(raw: RawLesson): Lesson {
   const steps: Step[] = []
-  for (const s of raw.steps.slice(0, 14)) {
+  for (const s of raw.steps.slice(0, 10)) {
     const strokes: Stroke[] = s.strokes
       .filter((k) => typeof k.d === 'string' && k.d.length < 2000 && SAFE_PATH.test(k.d))
-      .slice(0, 20)
+      .slice(0, 12)
       .map((k) => ({
         d: k.d,
         pressure: ([1, 2, 3].includes(k.pressure) ? k.pressure : 2) as Pressure,
@@ -97,12 +106,17 @@ function clean(raw: RawLesson): Pick<Drawing, 'name' | 'steps'> {
     if (strokes.length) steps.push({ text: String(s.text).slice(0, 300), strokes, ...(s.eraseGuides ? { eraseGuides: true } : {}) })
   }
   if (steps.length < 2) throw new Error('הציור יצא קצר מדי. כדאי לנסות תמונה אחרת.')
-  return { name: String(raw.name || 'הציור שלי').slice(0, 30), steps }
+  return {
+    name: String(raw.name || 'הציור שלי').slice(0, 30),
+    seen: String(raw.seen || '').slice(0, 160),
+    fact: String(raw.fact || '').slice(0, 240) || undefined,
+    steps,
+  }
 }
 
 export class FriendlyError extends Error {}
 
-export async function photoToDrawing(apiKey: string, imageBase64: string): Promise<Pick<Drawing, 'name' | 'steps'>> {
+export async function photoToDrawing(apiKey: string, imageBase64: string): Promise<Lesson> {
   // The key stays on this device and is sent only to Anthropic.
   const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true })
   let message
@@ -119,7 +133,7 @@ export async function photoToDrawing(apiKey: string, imageBase64: string): Promi
           role: 'user',
           content: [
             { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: imageBase64 } },
-            { type: 'text', text: 'Make a step-by-step pencil drawing lesson of the main subject of this photo.' },
+            { type: 'text', text: 'Recognize the main subject of this photo and make an easy step-by-step pencil drawing lesson of it.' },
           ],
         },
       ],

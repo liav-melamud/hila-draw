@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Drawing } from '../types'
 import { prepareImage, type PreparedImage } from '../lib/image'
 import { FriendlyError, photoToDrawing } from '../lib/ai'
+import { Sketch } from './Sketch'
 import { apiKeyStore } from '../lib/storage'
 
 interface Props {
@@ -53,6 +54,7 @@ export function PhotoToDrawing({ onBack, onCreated }: Props) {
   const [busy, setBusy] = useState(false)
   const [waitIndex, setWaitIndex] = useState(0)
   const [error, setError] = useState('')
+  const [result, setResult] = useState<{ drawing: Drawing; seen: string } | null>(null)
   const cameraRef = useRef<HTMLInputElement>(null)
   const pickRef = useRef<HTMLInputElement>(null)
 
@@ -78,14 +80,37 @@ export function PhotoToDrawing({ onBack, onCreated }: Props) {
     setBusy(true)
     setError('')
     try {
-      const lesson = await photoToDrawing(apiKeyStore.get(), image.base64)
-      onCreated({ id: `mine-${Date.now()}`, category: 'mine', photo: image.thumbUrl, ...lesson })
+      const { seen, ...lesson } = await photoToDrawing(apiKeyStore.get(), image.base64)
+      setResult({ drawing: { id: `mine-${Date.now()}`, category: 'mine', photo: image.thumbUrl, ...lesson }, seen })
     } catch (e) {
       setError(e instanceof FriendlyError ? e.message : 'משהו השתבש. נסו שוב.')
       if (e instanceof FriendlyError && e.message.includes('מפתח')) setHasKey(false)
     } finally {
       setBusy(false)
     }
+  }
+
+  if (result) {
+    const { drawing, seen } = result
+    return (
+      <div className="screen photo reveal">
+        <h2>זיהיתי: {drawing.name}! 🎉</h2>
+        {seen && <p className="instruction">{seen}</p>}
+        <div className="reveal-pair">
+          <img className="reveal-photo" src={image?.dataUrl} alt="התמונה שלך" />
+          <Sketch steps={drawing.steps} upTo={drawing.steps.length - 1} className="reveal-sketch" />
+        </div>
+        <p className="note">נצייר את זה ב-{drawing.steps.length} שלבים קלים.</p>
+        <div className="controls">
+          <button className="big" onClick={() => setResult(null)}>
+            תמונה אחרת
+          </button>
+          <button className="big primary" onClick={() => onCreated(drawing)}>
+            ✏️ בואו נצייר!
+          </button>
+        </div>
+      </div>
+    )
   }
 
   return (
