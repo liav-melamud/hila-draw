@@ -11,6 +11,8 @@ interface Props {
   favorites: Set<string>
   onToggleFavorite: (id: string) => void
   onPick: (d: Drawing) => void
+  onPhoto: () => void
+  onDelete: (id: string) => void
   onOpenSettings: () => void
 }
 
@@ -47,7 +49,7 @@ function CountryList({ drawings, onPick }: { drawings: Drawing[]; onPick: (c: Co
   )
 }
 
-const categoryIcons: Record<Category, string> = { animals: '🐾', nature: '🌳', people: '🙂', things: '🧸' }
+const categoryIcons: Record<Category, string> = { animals: '🐾', nature: '🌳', people: '🙂', things: '🧸', mine: '📷' }
 
 /** Each letter gets its own color in the colorful theme (plain theme ignores the colors). */
 function Rainbow({ text }: { text: string }) {
@@ -62,7 +64,7 @@ function Rainbow({ text }: { text: string }) {
   )
 }
 
-export function Gallery({ drawings, favorites, onToggleFavorite, onPick, onOpenSettings }: Props) {
+export function Gallery({ drawings, favorites, onToggleFavorite, onPick, onOpenSettings, onPhoto, onDelete }: Props) {
   const [filter, setFilterState] = useState<Filter>(lastView.filter)
   const [countryCode, setCountryState] = useState<string | undefined>(lastView.country)
   const setFilter = (f: Filter) => {
@@ -75,6 +77,7 @@ export function Gallery({ drawings, favorites, onToggleFavorite, onPick, onOpenS
     setCountryState(code)
   }
   const country = countryByCode(countryCode)
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
   const categories = [...new Set(drawings.map((d) => d.category))]
   const shown = drawings.filter((d) =>
     filter === 'all'
@@ -141,6 +144,13 @@ export function Gallery({ drawings, favorites, onToggleFavorite, onPick, onOpenS
 
       {showGrid && (
       <div className="grid">
+        {(filter === 'all' || filter === 'mine') && (
+          <button className="tile photo-tile" onClick={onPhoto}>
+            <span className="soon-icon">📷</span>
+            <span className="tile-name">ציור מתמונה שלי</span>
+            <span className="tile-meta">מצלמים, ו-Claude מכין שלבים</span>
+          </button>
+        )}
         {shown.map((d) => {
           const steps = stepsFor(d)
           const c = countryByCode(d.country)
@@ -166,16 +176,19 @@ export function Gallery({ drawings, favorites, onToggleFavorite, onPick, onOpenS
               >
                 ★
               </button>
+              {d.category === 'mine' && (
+                <button
+                  className={confirmDelete === d.id ? 'trash confirm' : 'trash'}
+                  onClick={() => (confirmDelete === d.id ? onDelete(d.id) : setConfirmDelete(d.id))}
+                  onBlur={() => setConfirmDelete(null)}
+                  aria-label="מחיקה"
+                >
+                  {confirmDelete === d.id ? 'למחוק?' : '🗑'}
+                </button>
+              )}
             </div>
           )
         })}
-        {filter === 'all' && (
-          <div className="tile soon" aria-disabled>
-            <span className="soon-icon">📷</span>
-            <span className="tile-name">ציור מתמונה שלי</span>
-            <span className="tile-meta">בקרוב</span>
-          </div>
-        )}
         {shown.length === 0 && <p className="empty">עוד אין כאן ציורים. לוחצים על ★ בציור שאוהבים.</p>}
       </div>
       )}

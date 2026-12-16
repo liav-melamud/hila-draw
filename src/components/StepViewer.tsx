@@ -153,7 +153,10 @@ export function StepViewer({ drawing, variantId, onExit, onOtherStyle, voice = f
         ))}
       </div>
 
-      <Sketch key={`${index}-${replay}`} steps={steps} upTo={index} highlight className="canvas" scale={scale} />
+      <div className="canvas-wrap">
+        <Sketch key={`${index}-${replay}`} steps={steps} upTo={index} highlight className="canvas" scale={scale} />
+        {drawing.photo && <img className="ref-photo" src={drawing.photo} alt="התמונה המקורית" />}
+      </div>
 
       <p className="instruction">
         {step.text}
